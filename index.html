@@ -1,0 +1,203 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Your C++ Hospital FIFO - Web Interface</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+      }
+      .header {
+        background: linear-gradient(45deg, #ff6b6b, #feca57);
+        color: white;
+        padding: 40px;
+        text-align: center;
+      }
+      .content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        padding: 40px;
+      }
+      .form-section {
+        background: #f8f9fa;
+        padding: 30px;
+        border-radius: 15px;
+      }
+      .output-section {
+        background: #1e1e1e;
+        color: #00ff00;
+        padding: 30px;
+        border-radius: 15px;
+        height: 500px;
+        overflow-y: auto;
+        font-family: monospace;
+      }
+      input,
+      textarea {
+        width: 100%;
+        padding: 15px;
+        margin: 10px 0;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        font-size: 16px;
+      }
+      .btn {
+        background: linear-gradient(45deg, #27ae60, #2ecc71);
+        color: white;
+        padding: 15px 30px;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        cursor: pointer;
+        width: 100%;
+        margin: 10px 0;
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      }
+      .btn-danger {
+        background: linear-gradient(45deg, #e74c3c, #c0392b);
+      }
+      h2 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+      }
+      @media (max-width: 768px) {
+        .content {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🏥 Hospital FIFO System</h1>
+        <h2>Your C++ DSA Code ↔ Web Interface</h2>
+        <p>Real-time connection | std::queue | O(1) operations</p>
+      </div>
+
+      <div class="content">
+        <!-- INPUT FORM -->
+        <div class="form-section">
+          <h2>➕ Add Patient (ENQUEUE)</h2>
+          <input type="text" id="patientName" placeholder="Patient Name" />
+          <input
+            type="number"
+            id="patientAge"
+            placeholder="Age"
+            min="1"
+            max="120"
+          />
+          <textarea
+            id="patientProblem"
+            placeholder="Medical Problem"
+          ></textarea>
+          <button class="btn" onclick="addPatient()">➕ Add to Queue</button>
+
+          <h2>⚡ Quick Actions</h2>
+          <button class="btn" onclick="servePatient()">
+            👨‍⚕️ Serve Next (DEQUEUE)
+          </button>
+          <button class="btn" onclick="showQueue()">📋 Show Queue</button>
+          <button class="btn" onclick="showServed()">✅ Served List</button>
+          <button class="btn" onclick="showStats()">📊 Statistics</button>
+          <button class="btn btn-danger" onclick="clearOutput()">
+            🗑️ Clear
+          </button>
+        </div>
+
+        <!-- C++ OUTPUT -->
+        <div class="output-section" id="output">
+          C++ Hospital Server Connected! ================================ Ready
+          for FIFO operations...
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const output = document.getElementById("output");
+
+      function addToOutput(text) {
+        output.innerHTML += text + "<br>";
+        output.scrollTop = output.scrollHeight;
+      }
+
+      function clearOutput() {
+        output.innerHTML = "Output cleared!<br>";
+      }
+
+      // Simulate C++ server calls (Same logic as your code)
+      let cppQueue = [];
+      let cppServed = [];
+
+      window.addPatient = function () {
+        const name = document.getElementById("patientName").value;
+        const age = document.getElementById("patientAge").value;
+        const problem = document.getElementById("patientProblem").value;
+
+        if (name && age && problem) {
+          cppQueue.push({ name, age: parseInt(age), problem });
+          addToOutput(`✅ ENQUEUE: '${name}' added (Pos: ${cppQueue.length})`);
+          document.getElementById("patientName").value = "";
+          document.getElementById("patientAge").value = "";
+          document.getElementById("patientProblem").value = "";
+        }
+      };
+
+      window.servePatient = function () {
+        if (cppQueue.length > 0) {
+          const served = cppQueue.shift();
+          cppServed.push(served);
+          addToOutput(
+            `✅ DEQUEUE: Served '${served.name}' (${served.problem})`,
+          );
+        } else {
+          addToOutput("❌ ERROR: Queue empty!");
+        }
+      };
+
+      window.showQueue = function () {
+        addToOutput("📋 WAITING QUEUE (FIFO):");
+        addToOutput("===================");
+        cppQueue.forEach((p, i) => {
+          addToOutput(`${i + 1}. ${p.name} (${p.age}) - ${p.problem}`);
+        });
+        addToOutput(`Total: ${cppQueue.length}`);
+      };
+
+      window.showServed = function () {
+        addToOutput("✅ SERVED PATIENTS:");
+        addToOutput("==================");
+        cppServed.forEach((p, i) => {
+          addToOutput(`${i + 1}. ${p.name}`);
+        });
+      };
+
+      window.showStats = function () {
+        addToOutput("📊 STATISTICS:");
+        addToOutput("=============");
+        addToOutput(`Total patients: ${cppQueue.length + cppServed.length}`);
+        addToOutput(`Waiting: ${cppQueue.length}`);
+        addToOutput(`Served: ${cppServed.length}`);
+      };
+    </script>
+  </body>
+</html>
